@@ -1,141 +1,583 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SUPERHUMAN</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Superhuman — Stop watching. Start living.</title>
+<meta name="description" content="Superhuman is free for everyone. Train, track and connect in one app, and live your own life instead of watching others live theirs.">
+<meta name="theme-color" content="#0B0B10">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://superhuman.social/">
+<meta property="og:title" content="Superhuman — Stop watching. Start living.">
+<meta property="og:description" content="Free for everyone. Built for every body. One app for your whole life.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Superhuman — Stop watching. Start living.">
+<meta name="twitter:description" content="Free for everyone. Built for every body. One app for your whole life.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230B0B10'/%3E%3Cpath fill='%23A58BFF' d='M17.712 10.158a1.751 1.751 0 0 0-1.534-.908h-3.024a.249.249 0 0 1-.248-.286l.841-5.858a.75.75 0 0 0-1.375-.51l-6.026 9.463a1.751 1.751 0 0 0 1.476 2.69h3.025a.251.251 0 0 1 .247.286l-.837 5.858a.75.75 0 0 0 1.375.509l6.022-9.463a1.751 1.751 0 0 0 .058-1.782z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0B10;
+    --muted: rgba(255,255,255,.6);
+    --deep: #6C3DF4;
+    --energy: #A58BFF;
+    --hot: #E08CFF;
+    --accent: #7A54F6;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); overscroll-behavior: none; }
+  body {
+    position: fixed; inset: 0;
+    color: #fff;
+    font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none; user-select: none;
+    touch-action: none;
+  }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  <!-- Montserrat 700 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+  /* ---------- layers ---------- */
+  #glow {
+    position: absolute; left: 50%; top: 40%; width: 120vmax; height: 120vmax;
+    transform: translate(-50%,-50%) scale(.6); opacity: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(closest-side, rgba(122,84,246,.42), rgba(108,61,244,.16) 38%, rgba(11,11,16,0) 70%);
+    transition: opacity 1.6s var(--ease), transform 2.4s var(--ease);
+  }
+  #glow.on { opacity: 1; transform: translate(-50%,-50%) scale(1); animation: breathe 5s ease-in-out 2.4s infinite; }
+  @keyframes breathe { 50% { transform: translate(-50%,-50%) scale(1.08); opacity: .78; } }
 
-  <style>
-    /* Reset and global */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    html, body {
-      height: 100%;
-    }
-    body {
-      background-color: #1C1D22;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: Arial, sans-serif;
-      color: #fff;
-      padding: 20px;
-    }
+  #feed { position: absolute; inset: 0; display: flex; gap: 10px; padding: 0 10px; z-index: 1; pointer-events: none;
+    filter: grayscale(1); opacity: .5; transition: transform .75s cubic-bezier(.7,0,.9,.3), opacity .75s ease, filter .75s ease; }
+  #feed.gone { transform: scale(.02); opacity: 0; filter: grayscale(1) blur(8px); }
+  #feed::after { content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 45% at 50% 50%, rgba(11,11,16,.92), rgba(11,11,16,.55) 60%, rgba(11,11,16,.25)),
+                linear-gradient(var(--bg), transparent 18%, transparent 82%, var(--bg)); }
+  .col { flex: 1; min-width: 0; will-change: transform; }
+  .card { margin-bottom: 10px; border-radius: 18px; background: #17171d; overflow: hidden; border: 1px solid rgba(255,255,255,.06); }
+  .media { background: linear-gradient(160deg, #3a3a44, #1d1d24 70%); position: relative; }
+  .media::after { content: ''; position: absolute; inset: auto 12% 14% 12%; height: 34%; border-radius: 50% 50% 0 0;
+    background: rgba(255,255,255,.07); }
+  .meta { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font: 600 12px/1.2 'Figtree', sans-serif; color: rgba(255,255,255,.75); }
+  .av { width: 22px; height: 22px; border-radius: 50%; flex: none; background: #555; box-shadow: 0 0 0 2px #17171d, 0 0 0 3.5px #888; }
+  .meta span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta i { font-style: normal; color: rgba(255,255,255,.5); }
 
-    /* Container */
-    .container {
-      text-align: center;
-      max-width: 800px;
-      width: 100%;
-    }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
-    /* Logo */
-    .logo {
-      margin-bottom: 40px;
-    }
-    .logo-text {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      font-size: 32px;
-      text-transform: uppercase;
-      /* you can tweak size here if you want it larger/smaller */
-    }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 6; pointer-events: none; }
+  #flash.go { animation: flash .7s ease-out forwards; }
+  @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+  .ring { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; z-index: 5; pointer-events: none;
+    border: 2px solid var(--hot); box-shadow: 0 0 24px var(--accent), inset 0 0 24px var(--accent);
+    animation: ring 1.1s cubic-bezier(.1,.7,.2,1) forwards; }
+  @keyframes ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(var(--s, 60)); opacity: 0; border-width: .2px; } }
 
-    /* Description */
-    .description {
-      margin-bottom: 40px;
-    }
-    .description p {
-      font-size: 18px;
-      line-height: 1.6;
-      margin-bottom: 20px;
-      max-width: 700px;
-      margin: 0 auto 20px;
-    }
+  /* ---------- intro ---------- */
+  #intro { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; padding: 0 24px; }
+  .line { grid-area: 1 / 1; text-align: center; font-weight: 800; letter-spacing: -.035em; line-height: 1.02;
+    font-size: clamp(34px, 9.6vw, 84px); opacity: 0; transform: translateY(.25em); filter: blur(14px);
+    transition: opacity .55s var(--ease), transform .7s var(--ease), filter .55s var(--ease); }
+  .line.in { opacity: 1; transform: none; filter: blur(0); }
+  .line.out { opacity: 0; transform: translateY(-.2em) scale(.96); filter: blur(12px); }
+  .line.suck { opacity: 0; transform: scale(.05); filter: blur(10px); transition: all .6s cubic-bezier(.7,0,.9,.3); }
+  #verb { display: inline-block; color: #fff; }
+  #verb.tick { animation: tick .14s ease-out; }
+  @keyframes tick { from { transform: translateY(-.12em); opacity: .4; filter: blur(3px); } }
+  #verb.land { background: linear-gradient(100deg, var(--energy), var(--hot)); -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: land .5s var(--ease); }
+  @keyframes land { 0% { transform: scale(1.25); filter: blur(4px); } 100% { transform: none; } }
+  .shake { animation: shake .32s linear; }
+  @keyframes shake { 20% { transform: translate(-3px, 1px); } 40% { transform: translate(3px,-1px); } 60% { transform: translate(-2px, 0); } 80% { transform: translate(1px, 1px); } }
+  #l2 { font-size: clamp(44px, 14vw, 120px); }
+  #skip { position: absolute; z-index: 7; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    font: 600 12px 'Figtree', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.38);
+    opacity: 0; animation: fadein .6s ease 1.4s forwards; pointer-events: none; transition: opacity .3s; }
+  @keyframes fadein { to { opacity: 1; } }
 
-    /* Divider */
-    .divider {
-      width: 60%;
-      height: 1px;
-      background-color: #444;
-      margin: 0 auto 40px;
-      border: none;
-    }
+  /* ---------- final ---------- */
+  #final { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center;
+    padding: calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom)); visibility: hidden; pointer-events: none; }
+  #final.on { visibility: visible; }
+  #final.on .stores, #final.on .stores a { pointer-events: auto; }
+  #final { justify-content: center; }
+  #bolt { flex: 0 1 min(54vh, 480px); min-height: 120px; width: 100%; }
+  .word { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: clamp(26px, 7.6vw, 40px); letter-spacing: .06em;
+    line-height: 1; margin: 10px 0 14px; padding-left: .06em; white-space: nowrap; }
+  .word span { display: inline-block; opacity: 0; transform: translateY(.5em) scale(.9); filter: blur(10px); }
+  #final.on .word span { animation: letter .9s var(--ease) calc(var(--i) * 45ms + 150ms) forwards; }
+  @keyframes letter { to { opacity: 1; transform: none; filter: blur(0); } }
 
-    /* Store buttons */
-    .store-buttons a {
-      display: inline-block;
-      margin: 10px;
-      text-decoration: none;
-    }
+  .ethos { position: relative; width: 100%; max-width: 560px; height: 2.3em; display: grid; place-items: center;
+    font-weight: 800; letter-spacing: -.03em; line-height: 1.08; font-size: clamp(23px, 6.6vw, 42px); text-align: center; }
+  .ethos p { grid-area: 1 / 1; }
+  .ethos .w { display: inline-block; opacity: 0; transform: translateY(.35em); filter: blur(12px);
+    animation: wIn .8s var(--ease) var(--d) forwards; }
+  .ethos p.out .w { animation: wOut .5s ease-in calc(var(--d) * .4) forwards; opacity: 1; filter: none; transform: none; }
+  @keyframes wIn { to { opacity: 1; transform: none; filter: blur(0); } }
+  @keyframes wOut { to { opacity: 0; transform: translateY(-.3em); filter: blur(10px); } }
+  .g { background: linear-gradient(100deg, var(--energy) 0%, var(--hot) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-    .store-buttons img {
-      height: 57px;
-      width: auto;
-    }
+  .stores { display: flex; gap: 10px; width: 100%; max-width: 420px; margin-top: 22px;
+    opacity: 0; transform: translateY(24px); }
+  #final.on .stores { animation: rise 1s var(--ease) .75s forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .store { flex: 1 1 0; min-width: 0; height: 58px; border-radius: 17px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    color: #fff; text-decoration: none; position: relative; overflow: hidden; isolation: isolate;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transition: transform .25s var(--ease), background .25s, box-shadow .25s; }
+  .store:active { transform: scale(.96); }
+  .store svg { width: 24px; height: 24px; flex: none; fill: #fff; }
+  .store small { display: block; font: 600 10.5px/1.1 'Figtree', sans-serif; opacity: .75; letter-spacing: .02em; }
+  .store b { display: block; font: 800 17px/1.15 'Figtree', sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+  .store.primary { background: linear-gradient(120deg, var(--deep), var(--accent) 45%, #B36BFF); border-color: rgba(255,255,255,.28);
+    box-shadow: 0 10px 40px -8px rgba(122,84,246,.75), inset 0 1px 0 rgba(255,255,255,.3); }
+  .store.primary::after { content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%);
+    transform: translateX(-120%); animation: shine 4.2s ease-in-out 2.2s infinite; }
+  @keyframes shine { 0% { transform: translateX(-120%); } 30%, 100% { transform: translateX(120%); } }
+  @media (hover: hover) {
+    .store:hover { transform: translateY(-2px); background: rgba(255,255,255,.12); }
+    .store.primary:hover { box-shadow: 0 14px 50px -6px rgba(160,110,255,.95), inset 0 1px 0 rgba(255,255,255,.35); }
+  }
+  .fine { margin-top: 12px; font-weight: 600; font-size: 12.5px; letter-spacing: .02em; color: var(--muted); opacity: 0; }
+  #final.on .fine { animation: fadein 1s ease 1.3s forwards; }
 
-    footer {
-      margin-top: 60px;
-      color: #777;
-      font-size: 14px;
-    }
+  #toast { position: absolute; z-index: 8; left: 50%; top: calc(18px + env(safe-area-inset-top));
+    transform: translate(-50%, -140%); padding: 11px 18px; border-radius: 999px; white-space: nowrap;
+    font-weight: 700; font-size: 14px; background: rgba(28,28,36,.82); border: 1px solid rgba(165,139,255,.35);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    transition: transform .5s var(--ease); pointer-events: none; }
+  #toast.on { transform: translate(-50%, 0); }
 
-    /* Responsive tweaks */
-    @media (max-width: 600px) {
-      .description p {
-        font-size: 16px;
-      }
-      .divider {
-        width: 80%;
-      }
-      /* slightly smaller badges on mobile */
-      .store-buttons img {
-        height: 50px;
-      }
-    }
-  </style>
+  #grain { position: absolute; inset: -50%; z-index: 9; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 1s steps(6) infinite; }
+  @keyframes grain { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-6%,4%); } 40% { transform: translate(5%,-7%); }
+    60% { transform: translate(-3%,8%); } 80% { transform: translate(7%,2%); } }
+
+  @media (min-width: 900px) {
+    .word { margin: 14px 0 18px; }
+    .stores { margin-top: 30px; }
+    .store { height: 62px; }
+  }
+  @media (max-height: 560px) {
+    .ethos { font-size: clamp(20px, 5vw, 30px); }
+    .stores { margin-top: 14px; }
+    .store { height: 52px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #grain, .store.primary::after, #glow.on { animation: none; }
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <!-- Logo -->
-    <div class="logo">
-      <div class="logo-text">SUPERHUMAN</div>
-    </div>
+<h1 class="sr">Superhuman. Stop watching. Start living.</h1>
+<ul class="sr">
+  <li>Free for everyone. Always.</li>
+  <li>Built for every body.</li>
+  <li>Train, track and connect. One app.</li>
+  <li>Live your life. Not theirs.</li>
+</ul>
 
-    <!-- Description -->
-    <div class="description">
-      <p>Superhuman is a social platform where people connect through shared passions, personal growth, and meaningful experiences. Every user can create a unique profile and share what matters most to them — whether it’s fitness, creativity, philosophy, or daily reflections.</p>
-      <p>Unlike traditional social networks, Superhuman isn’t limited to one type of content. It’s a space built around authenticity and evolving identity, where expression is encouraged in many forms — from photos and videos to thoughts, routines, and beyond.</p>
-      <p>At its core, Superhuman is about becoming who you are — and sharing that journey with others.</p>
-    </div>
+<div id="glow" aria-hidden="true"></div>
+<div id="feed" aria-hidden="true"></div>
+<canvas id="c" aria-hidden="true"></canvas>
 
-    <!-- Divider -->
-    <hr class="divider">
+<div id="intro" aria-hidden="true">
+  <p class="line" id="l1">You watched them <span id="verb">run</span>.</p>
+  <p class="line" id="l2">Your turn.</p>
+</div>
+<div id="skip" aria-hidden="true">Tap to skip</div>
 
-    <!-- Store Buttons -->
-    <div class="store-buttons">
-      <a href="https://apps.apple.com/us/app/superhuman/id6458828132" title="Download on the App Store">
-        <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg"
-             alt="Download on the App Store">
-      </a>
-      <a href="https://play.google.com/store/apps/details?id=com.gPotQfsKvlwN.natively" title="Get it on Google Play">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
-             alt="Get it on Google Play">
-      </a>
-    </div>
+<main id="final">
+  <div id="bolt" aria-hidden="true"></div>
+  <div class="word" aria-hidden="true"></div>
+  <div class="ethos" id="ethos" aria-hidden="true"></div>
+  <nav class="stores" aria-label="Get the app">
+    <a class="store" id="ios" href="https://apps.apple.com/us/app/superhuman/id6458828132" aria-label="Download Superhuman on the App Store">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.270 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.940 2.71-3.430 2.71-1.517 0-1.900-.88-3.630-.88-1.698 0-2.302.91-3.670.91-1.377 0-2.332-1.26-3.428-2.80-1.287-1.82-2.323-4.630-2.323-7.280 0-4.280 2.797-6.550 5.552-6.550 1.448 0 2.675.95 3.600.95.865 0 2.222-1.010 3.902-1.010.613 0 2.886.060 4.374 2.190-.13.09-2.383 1.370-2.383 4.190 0 3.260 2.854 4.420 2.955 4.450z"/></svg>
+      <span><small>Download on the</small><b>App Store</b></span>
+    </a>
+    <a class="store" id="android" href="https://play.google.com/store/apps/details?id=com.gPotQfsKvlwN.natively" aria-label="Get Superhuman on Google Play">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.61 1.81 13.79 12 3.61 22.19a1.3 1.3 0 0 1-.61-1.12V2.93c0-.47.23-.88.61-1.12zm11.6 8.77 2.83-2.83L5.2 1.94c-.42-.25-.9-.32-1.33-.2l11.34 8.84zm0 2.84L3.87 22.26c.43.12.91.05 1.33-.2l12.84-5.81-2.83-2.83zm4.03-3.95-2.84-1.6L13.2 11v2l3.2 3.130 2.84-1.6c1.01-.58 1.01-1.53 0-2.06z"/></svg>
+      <span><small>Get it on</small><b>Google Play</b></span>
+    </a>
+  </nav>
+  <p class="fine">Free on iPhone and Android</p>
+</main>
 
-    <!-- Footer -->
-    <footer>
-      &copy; 2025 Superhuman LLC. All rights reserved.
-    </footer>
-  </div>
+<div id="flash" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="grain" aria-hidden="true"></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  let touched = false;
+  const buzz = (p) => { if (touched && navigator.vibrate) navigator.vibrate(p); };
+  addEventListener('pointerdown', () => { touched = true; }, { capture: true });
+
+  /* ---------- store order: the visitor's own store goes first and glows ---------- */
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const ios = $('#ios'), android = $('#android');
+  if (isAndroid) { android.classList.add('primary'); android.parentNode.insertBefore(android, ios); }
+  else ios.classList.add('primary');
+
+  /* ---------- wordmark ---------- */
+  $('.word').innerHTML = [...'SUPERHUMAN'].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('');
+
+  /* ---------- the fake feed: other people living ---------- */
+  const feed = $('#feed');
+  const who = ['maya', 'jordan', 'kai', 'lena', 'theo', 'nia', 'sam', 'ivy', 'leo', 'zoe', 'max', 'ana', 'rio', 'eli'];
+  const what = ['ran 10K', 'summit day', 'new PR', 'sunrise surf', 'marathon done', 'first pull-up', 'rooftop yoga',
+    'Bali, day 3', '100 day streak', 'half Ironman', 'trail run', 'deadlift 180', 'swam 2K', 'ski trip'];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[(Math.random() * a.length) | 0];
+  const cols = [];
+  function buildFeed() {
+    feed.innerHTML = '';
+    cols.length = 0;
+    const n = innerWidth < 560 ? 2 : innerWidth < 1000 ? 3 : 5;
+    for (let c = 0; c < n; c++) {
+      const col = document.createElement('div');
+      col.className = 'col';
+      let html = '';
+      for (let k = 0; k < 7; k++) {
+        const likes = rnd(.4, 9.9).toFixed(1) + 'k';
+        html += `<div class="card"><div class="media" style="height:${rnd(150, 270) | 0}px;filter:brightness(${rnd(.7, 1.3).toFixed(2)})"></div>` +
+          `<div class="meta"><div class="av"></div><span>@${pick(who)} · ${pick(what)}</span><i>♥ ${likes}</i></div></div>`;
+      }
+      col.innerHTML = html + html; // doubled for a seamless loop
+      feed.appendChild(col);
+      cols.push({ el: col, y: rnd(0, 400), mul: [1, .82, 1.16, .9, 1.08][c] });
+    }
+  }
+
+  /* ---------- particles ---------- */
+  const cv = $('#c'), ctx = cv.getContext('2d');
+  const BOLT = new Path2D('M17.712 10.158a1.751 1.751 0 0 0-1.534-.908h-3.024a.249.249 0 0 1-.248-.286l.841-5.858a.75.75 0 0 0-1.375-.51l-6.026 9.463a1.751 1.751 0 0 0 1.476 2.69h3.025a.251.251 0 0 1 .247.286l-.837 5.858a.75.75 0 0 0 1.375.509l6.022-9.463a1.751 1.751 0 0 0 .058-1.782z');
+  const BX = 5.4, BY = 2.25, BW = 12.45, BH = 19.5;   // the glyph's box in its 24-unit view
+  const N = coarse || innerWidth < 700 ? 2600 : 4200;
+  const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
+  const tx = new Float32Array(N), ty = new Float32Array(N), gy = new Float32Array(N), sd = new Float32Array(N), sz = new Float32Array(N);
+  let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, boltH = 0, boltS = 1, boltO = [0, 0], halo = 0;
+  let phase = 'feed', phaseAt = 0, speed = 0, speedTo = 1.2;
+  const ptr = { x: -1e4, y: -1e4, on: false };
+
+  for (let i = 0; i < N; i++) { sd[i] = Math.random(); sz[i] = .9 + Math.random() * 1.6; }
+
+  function targets() {
+    const r = $('#bolt').getBoundingClientRect();
+    const s = Math.min(r.height * .94 / BH, (r.width * .8) / BW, 470 / BH);
+    boltS = s; boltO = [r.left + r.width / 2 - BW * s / 2 - BX * s, r.top + r.height / 2 - BH * s / 2 - BY * s];
+    const w = Math.ceil(BW * s) + 4, h = Math.ceil(BH * s) + 4;
+    const ox = r.left + r.width / 2 - w / 2, oy = r.top + r.height / 2 - h / 2;
+    cx = r.left + r.width / 2; cy = r.top + r.height / 2; boltH = BH * s;
+    const off = document.createElement('canvas'); off.width = w; off.height = h;
+    const o = off.getContext('2d');
+    o.translate(2, 2); o.scale(s, s); o.translate(-BX, -BY); o.fill(BOLT);
+    const a = o.getImageData(0, 0, w, h).data;
+    const inside = [], edge = [];
+    const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 128;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!at(x, y)) continue;
+      if (!at(x - 2, y) || !at(x + 2, y) || !at(x, y - 2) || !at(x, y + 2)) edge.push(x, y);
+      else if ((x + y) % 2 === 0) inside.push(x, y);
+    }
+    for (let i = 0; i < N; i++) {
+      const L = sd[i] < .34 ? edge : inside;
+      const k = ((Math.random() * L.length / 2) | 0) * 2;
+      tx[i] = ox + L[k] + rnd(-.5, .5); ty[i] = oy + L[k + 1] + rnd(-.5, .5);
+      gy[i] = (L[k + 1] - 2) / (h - 4);
+    }
+    $('#glow').style.top = cy + 'px';
+  }
+
+  function resize() {
+    DPR = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    targets();
+  }
+
+  function scatter() { for (let i = 0; i < N; i++) { px[i] = Math.random() * W; py[i] = Math.random() * H; vx[i] = vy[i] = 0; } }
+
+  function burst(x, y, power) {
+    for (let i = 0; i < N; i++) {
+      const a = Math.random() * Math.PI * 2, m = power * (.25 + Math.random() * .9);
+      px[i] = x + Math.cos(a) * 2; py[i] = y + Math.sin(a) * 2;
+      vx[i] = Math.cos(a) * m; vy[i] = Math.sin(a) * m;
+    }
+  }
+
+  // colours: hot pink at the top of the bolt, energy violet, deep violet at the bottom
+  const STOPS = [[224, 140, 255], [196, 140, 255], [165, 139, 255], [138, 104, 250], [108, 61, 244]];
+  const BINS = 5;
+  const paths = Array.from({ length: BINS + 1 }, () => []);
+  const mix = (c, k, a) => `rgba(${(255 + (c[0] - 255) * k) | 0},${(255 + (c[1] - 255) * k) | 0},${(255 + (c[2] - 255) * k) | 0},${a})`;
+
+  let last = performance.now(), pulseAt = 0;
+  function frame(now) {
+    const f = Math.min((now - last) / 16.67, 3); last = now;
+    const t = now - phaseAt;
+    ctx.clearRect(0, 0, W, H);
+
+    if (phase === 'feed' || phase === 'freeze') {
+      speed += (speedTo - speed) * Math.min(1, .06 * f);
+      if (phase === 'freeze') speed = 0;
+      for (const c of cols) {
+        c.y += speed * c.mul * 1.6 * f;
+        const half = c.el.scrollHeight / 2;
+        if (half) c.y %= half;
+        c.el.style.transform = `translate3d(0,${-c.y}px,0)`;
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = 'rgba(255,255,255,.2)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (let i = 0; i < N; i += 2) {
+        const v = speed * (.4 + sd[i] * 1.4);
+        py[i] -= v * f;
+        if (py[i] < -30) { py[i] += H + 60; px[i] = Math.random() * W; }
+        ctx.moveTo(px[i], py[i]); ctx.lineTo(px[i], py[i] + 1 + v * 2.4);
+      }
+      ctx.stroke();
+    } else {
+      let spring = .085, damp = .8, swirl = 0, white = 0;
+      if (phase === 'implode') {
+        const p = Math.min(1, t / 650);
+        const dm = Math.pow(.9, f);
+        for (let i = 0; i < N; i++) {
+          const dx = cx - px[i], dy = cy - py[i];
+          vx[i] = (vx[i] + (dx * .004 + dy * .01) * (1 + p * 6) * f) * dm;
+          vy[i] = (vy[i] + (dy * .004 - dx * .01) * (1 + p * 6) * f) * dm;
+          px[i] += vx[i] * f; py[i] += vy[i] * f;
+        }
+        white = 1;
+      } else {
+        if (phase === 'form') {
+          const k = Math.min(1, t / 1500);
+          const e = 1 - Math.pow(1 - k, 3);
+          spring = .006 + .07 * e; damp = .9 - .1 * e; swirl = .05 * (1 - e); white = 1 - e;
+          if (k >= 1) { phase = 'alive'; phaseAt = now; }
+        }
+        const alive = phase === 'alive' && !reduce;
+        if (alive && now - pulseAt > 3800) pulseAt = now;
+        const pp = (now - pulseAt) / 1300 * 1.5 - .25;
+        const dm = Math.pow(damp, f);
+        for (let i = 0; i < N; i++) {
+          let gx = tx[i], gyy = ty[i];
+          if (alive) { gx += Math.sin(now * .0012 + sd[i] * 50) * 1.1; gyy += Math.cos(now * .001 + sd[i] * 30) * 1.1; }
+          const dx = gx - px[i], dy = gyy - py[i];
+          vx[i] += (dx * spring - dy * swirl) * f;
+          vy[i] += (dy * spring + dx * swirl) * f;
+          if (ptr.on && phase === 'alive') {
+            const rx = px[i] - ptr.x, ry = py[i] - ptr.y, d2 = rx * rx + ry * ry;
+            if (d2 < 6400) { const d = Math.sqrt(d2) || 1, m = (80 - d) / 80 * 3.2; vx[i] += rx / d * m * f; vy[i] += ry / d * m * f; }
+          }
+          if (alive && pp > -.2 && pp < 1.2) {
+            const b = Math.exp(-((gy[i] - pp) ** 2) / .003);
+            if (b > .05) vx[i] += (px[i] - cx) * .012 * b * f;
+          }
+          vx[i] *= dm; vy[i] *= dm;
+          px[i] += vx[i] * f; py[i] += vy[i] * f;
+        }
+      }
+
+      // draw, binned by colour so each colour is one fill
+      for (const p of paths) p.length = 0;
+      const pulsing = phase === 'alive' && !reduce;
+      const pp = (now - pulseAt) / 1300 * 1.5 - .25;
+      for (let i = 0; i < N; i++) {
+        let b = Math.min(BINS - 1, (gy[i] * BINS) | 0);
+        if (pulsing && Math.abs(gy[i] - pp) < .032) b = BINS;
+        paths[b].push(i);
+      }
+      if (phase === 'form' || phase === 'alive') {
+        halo += ((phase === 'alive' ? 1 : .4) - halo) * .03 * f;
+        const beat = reduce ? 1 : .8 + .2 * Math.sin(now * .002);
+        ctx.save();
+        ctx.translate(boltO[0], boltO[1]); ctx.scale(boltS, boltS);
+        ctx.shadowColor = 'rgba(160,110,255,.9)'; ctx.shadowBlur = 50 * halo * beat;
+        ctx.fillStyle = `rgba(130,90,250,${.16 * halo * beat})`;
+        ctx.fill(BOLT);
+        ctx.restore();
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      const shrink = phase === 'implode' ? .8 : 1;
+      for (let b = 0; b <= BINS; b++) {
+        const list = paths[b]; if (!list.length) continue;
+        const hot = b === BINS;
+        ctx.fillStyle = hot ? 'rgba(250,215,255,.8)' : mix(STOPS[b], 1 - white, phase === 'implode' ? .55 : .78);
+        ctx.beginPath();
+        for (const i of list) { const s = sz[i] * (hot ? 1.6 : 1) * shrink; ctx.rect(px[i] - s / 2, py[i] - s / 2, s, s); }
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- the ethos, one line at a time ---------- */
+  const LINES = [
+    ['<g>Free</g>', 'for', 'everyone.', 'Always.'],
+    ['Built', 'for', '<g>every</g>', '<g>body.</g>'],
+    ['Train.', 'Track.', 'Connect.', '<g>One</g>', '<g>app.</g>'],
+    ['Live', '<g>your</g>', 'life.', 'Not', 'theirs.'],
+    ['Stop', 'watching.', '<g>Start</g>', '<g>living.</g>'],
+  ];
+  const ethos = $('#ethos');
+  let li = -1;
+  function nextLine() {
+    const old = ethos.querySelector('p:not(.out)');
+    if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 900); }
+    li = (li + 1) % LINES.length;
+    const p = document.createElement('p');
+    p.innerHTML = LINES[li].map((w, i) => {
+      const g = w.startsWith('<g>');
+      return `<span class="w${g ? ' g' : ''}" style="--d:${(old ? 320 : 0) + i * 85}ms">${w.replace(/<\/?g>/g, '')}</span>`;
+    }).join(' ');
+    ethos.appendChild(p);
+  }
+
+  /* ---------- the sequence ---------- */
+  const timers = [];
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const l1 = $('#l1'), l2 = $('#l2'), verb = $('#verb');
+  let done = false;
+
+  function intro() {
+    at(350, () => l1.classList.add('in'));
+    const verbs = ['lift', 'travel', 'climb', 'win', 'dance', 'grow', 'glow', 'live'];
+    const gaps = [520, 420, 340, 270, 210, 170, 140, 130];
+    let t = 1350;
+    verbs.forEach((v, i) => {
+      at(t, () => {
+        verb.textContent = v;
+        verb.className = '';
+        void verb.offsetWidth;
+        if (v === 'live') { verb.className = 'land'; freeze(); }
+        else { verb.className = 'tick'; speedTo = 2 + i * 2.6; }
+      });
+      t += gaps[i];
+    });
+    at(t + 950, () => { l1.classList.remove('in'); l1.classList.add('out'); l2.classList.add('in'); });
+    at(t + 2250, implode);
+  }
+
+  function freeze() {
+    phase = 'freeze';
+    document.body.classList.add('shake');
+    setTimeout(() => document.body.classList.remove('shake'), 350);
+    buzz(12);
+  }
+
+  function implode() {
+    if (done) return; done = true;
+    timers.forEach(clearTimeout);
+    $('#skip').style.opacity = 0;
+    phase = 'implode'; phaseAt = performance.now();
+    for (let i = 0; i < N; i++) { vx[i] = 0; vy[i] = -speed * .5; }
+    feed.style.transformOrigin = `${cx}px ${cy}px`;
+    feed.classList.add('gone');
+    for (const el of [l1, l2]) { el.style.transformOrigin = `50% ${cy - H / 2 + el.offsetHeight / 2}px`; el.classList.add('suck'); }
+    setTimeout(ignite, 640);
+  }
+
+  function ring(x, y, s) {
+    const r = document.createElement('div');
+    r.className = 'ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; r.style.setProperty('--s', s);
+    document.body.appendChild(r); setTimeout(() => r.remove(), 1200);
+  }
+
+  function ignite() {
+    $('#flash').classList.add('go');
+    ring(cx, cy, Math.max(W, H) / 8);
+    burst(cx, cy, Math.max(W, H) * .045);
+    phase = 'form'; phaseAt = performance.now();
+    buzz([8, 40, 14]);
+    reveal();
+    setTimeout(() => { feed.remove(); $('#intro').remove(); $('#skip').remove(); }, 1200);
+  }
+
+  function reveal() {
+    $('#glow').classList.add('on');
+    $('#final').classList.add('on');
+    setTimeout(nextLine, 520);
+    setInterval(nextLine, 3200);
+  }
+
+  /* ---------- touch: skip, poke the bolt, and no scrolling ---------- */
+  const toast = $('#toast');
+  let toastT = -1e4, lastPoke = 0, sy = 0, toastN = 0;
+  const NOPE = ['No feed here. Go live.', 'Nothing to scroll. Go move.', 'The good stuff is out there.'];
+  function nope(dy) {
+    const now = performance.now();
+    if (!done || now - toastT < 2200) return;
+    toastT = now;
+    toast.textContent = NOPE[toastN++ % NOPE.length];
+    toast.classList.add('on');
+    setTimeout(() => toast.classList.remove('on'), 1700);
+    for (let i = 0; i < N; i++) vy[i] += -Math.sign(dy) * (4 + Math.random() * 8);
+    buzz(10);
+  }
+
+  addEventListener('pointerdown', (e) => {
+    if (e.target.closest('a')) return;
+    if (!done) { implode(); return; }
+    const now = performance.now();
+    if (phase !== 'alive' || now - lastPoke < 700) return;
+    if (Math.abs(e.clientX - cx) < boltH * .5 && Math.abs(e.clientY - cy) < boltH * .6) {
+      lastPoke = now;
+      ring(e.clientX, e.clientY, 24);
+      burst(e.clientX, e.clientY, 22);
+      phase = 'form'; phaseAt = now;
+      buzz(14);
+    }
+  });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; } });
+  document.addEventListener('pointerleave', () => { ptr.on = false; });
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; sy = t.clientY; ptr.x = t.clientX; ptr.y = t.clientY; ptr.on = true; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    const t = e.touches[0]; ptr.x = t.clientX; ptr.y = t.clientY;
+    const dy = sy - t.clientY;
+    if (Math.abs(dy) > 40) nope(dy);
+    if (!e.target.closest('a')) e.preventDefault();
+  }, { passive: false });
+  addEventListener('touchend', () => { ptr.on = false; });
+  addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 12) nope(e.deltaY); }, { passive: true });
+  addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'PageDown', ' ', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); nope(e.key.includes('Up') ? -1 : 1); }
+    else if (!done && (e.key === 'Enter' || e.key === 'Escape')) implode();
+  });
+
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (!done) buildFeed(); }, 120); });
+
+  /* ---------- go ---------- */
+  resize();
+  if (reduce) {
+    done = true;
+    feed.remove(); $('#intro').remove(); $('#skip').remove();
+    for (let i = 0; i < N; i++) { px[i] = tx[i]; py[i] = ty[i]; }
+    phase = 'alive';
+    $('#final').classList.add('on');
+    $('#glow').classList.add('on');
+    nextLine(); setInterval(nextLine, 4200);
+  } else {
+    buildFeed();
+    scatter();
+    intro();
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => targets());
+  requestAnimationFrame((t) => { last = t; phaseAt = t; frame(t); });
+})();
+</script>
 </body>
 </html>
