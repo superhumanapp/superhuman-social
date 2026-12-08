@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230B0B10'/%3E%3Cpath fill='%23A58BFF' d='M17.712 10.158a1.751 1.751 0 0 0-1.534-.908h-3.024a.249.249 0 0 1-.248-.286l.841-5.858a.75.75 0 0 0-1.375-.51l-6.026 9.463a1.751 1.751 0 0 0 1.476 2.69h3.025a.251.251 0 0 1 .247.286l-.837 5.858a.75.75 0 0 0 1.375.509l6.022-9.463a1.751 1.751 0 0 0 .058-1.782z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/page.css">
+<title>Contact Us · Superhuman</title>
+<meta name="description" content="Get in touch with the Superhuman team.">
+</head>
+<body>
+<main>
+<a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.712 10.158a1.751 1.751 0 0 0-1.534-.908h-3.024a.249.249 0 0 1-.248-.286l.841-5.858a.75.75 0 0 0-1.375-.51l-6.026 9.463a1.751 1.751 0 0 0 1.476 2.69h3.025a.251.251 0 0 1 .247.286l-.837 5.858a.75.75 0 0 0 1.375.509l6.022-9.463a1.751 1.751 0 0 0 .058-1.782z"/></svg> SUPERHUMAN</a>
+<div id="form-view">
+<h1>Contact us</h1>
+<p class="lead">Let us know what you need help with. We’ll reply by email.</p>
+<form id="contact" novalidate>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+  <label for="message">What do you need help with?</label>
+  <textarea id="message" name="message" required></textarea>
+  <button id="send" type="submit">Send</button>
+  <p class="note" id="note" role="status"></p>
+</form>
+</div>
+<div id="done-view" class="done" hidden>
+<h1>Thanks, we got it.</h1>
+<p class="lead">We’ll get back to you by email as soon as we can.</p>
+</div>
+</main>
+<script>
+  // Messages go into the same Google Form the app used before, so replies keep coming from the same place.
+  var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSecbAkL1bYbOAiJAMAb-rhimkQV5NzBnRbQdB6C0uEm0fF9gw/formResponse';
+  var EMAIL = 'entry.714022171', MESSAGE = 'entry.32320387';
+  var q = new URLSearchParams(location.hash.slice(1) || location.search);
+  var email = document.getElementById('email'), message = document.getElementById('message');
+  email.value = q.get('email') || q.get(EMAIL) || '';
+  var note = document.getElementById('note'), send = document.getElementById('send');
+  document.getElementById('contact').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var em = email.value.trim(), msg = message.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { note.textContent = 'Please enter a valid email.'; email.focus(); return; }
+    if (!msg) { note.textContent = 'Please tell us what you need help with.'; message.focus(); return; }
+    send.disabled = true; send.textContent = 'Sending…'; note.textContent = '';
+    var body = new URLSearchParams(); body.set(EMAIL, em); body.set(MESSAGE, msg);
+    fetch(FORM, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+      document.getElementById('form-view').hidden = true;
+      document.getElementById('done-view').hidden = false;
+    }).catch(function () {
+      send.disabled = false; send.textContent = 'Send';
+      note.textContent = 'Couldn’t send. Check your connection and try again.';
+    });
+  });
+</script>
+</body>
+</html>
